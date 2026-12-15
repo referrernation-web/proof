@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>GBP automation prototype (sample data)</title>
+<style>
+:root{--ink:#16232b;--soft:#5c6d76;--line:#dbe3e6;--bg:#f2f5f5;--card:#fff;--acc:#0f766e;--acc2:#e3f2f0;--warn:#b45309;--warn2:#fdf1dc;--bad:#b42318;--bad2:#fdeae7}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.note{background:var(--warn2);color:#6b3d05;padding:8px 24px;font-size:14px}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 38px)}
+nav{background:#10262b;color:#d6e4e4;padding:22px 14px}
+nav h1{font-size:17px;margin:0 8px 18px;color:#fff}
+nav button{display:flex;justify-content:space-between;width:100%;text-align:left;padding:10px 12px;margin:2px 0;border:0;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer}
+nav button.on{background:#1d4046;color:#fff;font-weight:600}nav button:focus-visible,.b:focus-visible{outline:2px solid #5eead4}
+nav i{font-style:normal;background:#b42318;color:#fff;border-radius:10px;padding:0 8px;font-size:13px}
+main{padding:24px 28px;min-width:0}h2{margin:0;font-size:24px}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.top p{margin:2px 0 0;color:var(--soft)}
+.b{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;color:var(--ink)}
+.b.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}.b.s{padding:4px 10px;font-size:13px}
+select,input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:auto}
+table{border-collapse:collapse;width:100%}th{font-size:13px;color:var(--soft);text-align:left;font-weight:600}th,td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border:0}
+.t{display:inline-block;border-radius:6px;padding:2px 9px;font-size:13px;font-weight:600;background:var(--acc2);color:var(--acc);white-space:nowrap}.t.w{background:var(--warn2);color:var(--warn)}.t.r{background:var(--bad2);color:var(--bad)}.t.g{background:#e9eef0;color:var(--soft)}
+.cal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.d{background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-height:104px;font-size:13px;line-height:1.35;cursor:pointer;text-align:left;font-family:inherit;color:inherit}
+.d b{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-bottom:4px}.d.ok{border-color:var(--acc);background:#f4fbfa}
+.rv{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 18px;margin-bottom:10px}.rv.esc{border-color:var(--bad)}
+.rv header{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.rv p{margin:8px 0}.rep{background:var(--acc2);border-radius:8px;padding:9px 12px}.esc .rep{background:var(--bad2)}
+.st{color:#b7791f}.bar{height:8px;border-radius:5px;background:var(--line);width:110px;display:inline-block;vertical-align:middle;margin-right:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.x{color:var(--bad);font-weight:600}
+@media(max-width:760px){.app{grid-template-columns:1fr}.cal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="note">Working prototype with made-up businesses and reviews. Nothing here is connected to Google. Drafts come from templates; the real build would call an LLM here.</div>
+<div class="app"><nav><h1>GBP Control Desk</h1><div id="nav"></div></nav><main id="m"></main></div>
+<script>
+const store={clients:[
+ {id:1,name:'Northside Plumbing',city:'Columbus',phone:'614-555-0142',addr:'210 Oak St',svc:['Drain cleaning','Water heater repair','Leak detection'],photos:14,desc:true,hours:true,cats:2,link:true},
+ {id:2,name:'Bright Smile Dental',city:'Dayton',phone:'937-555-0178',addr:'88 Main St',svc:['Teeth whitening','Dental implants','Family checkups'],photos:4,desc:true,hours:true,cats:1,link:true},
+ {id:3,name:'Summit Roofing',city:'Akron',phone:'330-555-0119',addr:'5 Hill Rd',svc:['Roof repair','Gutter installation','Storm damage checks'],photos:9,desc:false,hours:true,cats:3,link:true}],
+ posts:{},reviews:[
+ {c:1,by:'Dana R.',s:5,x:'They fixed our water heater the same day and cleaned up after.'},
+ {c:3,by:'Chris M.',s:1,x:'A worker left debris on the steps and my mother had an injury. I am calling my lawyer.'},
+ {c:2,by:'Priya S.',s:3,x:'Good dentist but the wait was almost an hour.'},
+ {c:1,by:'Tom K.',s:2,x:'Two missed calls before anyone answered.'}],
+ cites:[
+ {c:1,d:'Yelp',n:'Northside Plumbing',a:'210 Oak St',p:'614-555-0142'},
+ {c:1,d:'Bing Places',n:'Northside Plumbing',a:'210 Oak Street',p:'614-555-0142'},
+ {c:1,d:'Apple Maps',n:'North Side Plumbing Co',a:'210 Oak St',p:'614-555-0142'},
+ {c:1,d:'Yellow Pages',n:'Northside Plumbing',a:'210 Oak St',p:'614-555-0199'},
+ {c:1,d:'Chamber of Commerce',n:'',a:'',p:''}]};
+let view=(location.hash.slice(1)||'clients'),cur=1;
+const $=s=>document.querySelector(s),C=id=>store.clients.find(c=>c.id===+id),esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+// 1. listing completeness score
+function score(c){const r=[[c.desc,'business description'],[c.hours,'opening hours'],[c.link,'website link'],[c.cats>1,'a secondary category'],[c.photos>=10,'more photos (10+)']];return{n:Math.round(r.filter(x=>x[0]).length/r.length*100),miss:r.filter(x=>!x[0]).map(x=>x[1])};}
+// 2. 30-day drafts with duplicate check
+const T=[['Service',(s,c)=>`Need ${s.toLowerCase()} in ${c.city}? Call ${c.name} for a clear quote.`],['Tip',(s,c)=>`One sign you may need ${s.toLowerCase()}, and what to check first.`],['FAQ',(s,c)=>`How long does ${s.toLowerCase()} take? What ${c.city} customers ask us.`],['Local',(s,c)=>`Working near downtown ${c.city} this week. Ask about ${s.toLowerCase()}.`],['Seasonal',(s,c)=>`Before the cold sets in: book ${s.toLowerCase()} early.`],['Team',(s,c)=>`Meet the ${c.name} team behind your ${s.toLowerCase()}.`],['Offer',(s,c)=>`Ask about this month's ${s.toLowerCase()} offer in ${c.city}.`],['Proof',(s,c)=>`A recent ${s.toLowerCase()} job in ${c.city}: before and after.`],['Checklist',(s,c)=>`Three questions to ask before you book ${s.toLowerCase()}.`],['Booking',(s,c)=>`Open slots for ${s.toLowerCase()} in ${c.city} this week.`]];
+const words=s=>new Set(s.toLowerCase().match(/[a-z]+/g)),sim=(a,b)=>{const A=words(a),B=words(b);let i=0;A.forEach(w=>B.has(w)&&i++);return i/(A.size+B.size-i);};
+function draft(id){const c=C(id),out=[];let dup=0;for(let k=0;out.length<30&&k<90;k++){const[t,f]=T[k%T.length],s=c.svc[(k+Math.floor(k/T.length))%c.svc.length],x=f(s,c);if(out.some(o=>sim(o.x,x)>.85)){dup++;continue;}out.push({t,x,ok:false});}store.posts[id]={list:out,dup};}
+// 3. review triage: sensitive words always go to a person
+const RISK=/\b(lawyer|attorney|sue|lawsuit|injur\w*|unsafe|fraud|police|discriminat\w*|refund)\b/i;
+function triage(r){const c=C(r.c),f=r.by.split(' ')[0],k=r.x.match(RISK);if(k)return{q:'esc',tag:'Stopped: needs a person',rep:`Contains "${k[0]}". No reply sent. The manager has been alerted.`};if(r.s>=4)return{q:'auto',tag:'Auto-reply ready',rep:`Thank you, ${f}. Same-day help and a tidy finish is what we aim for. The ${c.name} team appreciates it.`};return{q:'draft',tag:r.s===3?'Draft: approve first':'Alert + draft',rep:`Thank you for telling us, ${f}. That is not the experience we want. Please call ${c.phone} so we can put it right.`};}
+// 4. NAP check
+const norm=s=>s.toLowerCase().replace(/\bstreet\b/g,'st').replace(/\broad\b/g,'rd').replace(/[^a-z0-9]/g,'');
+function nap(z){const c=C(z.c);if(!z.n)return{s:'Not listed',k:'g',bad:[]};const bad=[];if(norm(z.n)!==norm(c.name))bad.push('n');if(norm(z.a)!==norm(c.addr))bad.push('a');if(norm(z.p)!==norm(c.phone))bad.push('p');return bad.length?{s:'Mismatch',k:'r',bad}:{s:'Match',k:'',bad};}
+const V={
+clients(){return`<div class="top"><div><h2>Clients</h2><p>${store.clients.length} profiles. Every workflow reads from this list, so a new client is a new row.</p></div><button class="b p" onclick="add()">Add client</button></div><div class="tbl"><table><tr><th>Business</th><th>Listing score</th><th>Missing</th><th>Posts approved</th><th>Reviews waiting</th></tr>${store.clients.map(c=>{const s=score(c),p=store.posts[c.id],w=store.reviews.filter(r=>r.c===c.id&&triage(r).q!=='auto').length;return`<tr><td><b>${esc(c.name)}</b><br>${esc(c.city)}</td><td><span class="bar"><i style="width:${s.n}%"></i></span>${s.n}%</td><td>${s.miss.join(', ')||'Nothing'}</td><td>${p?p.list.filter(x=>x.ok).length+' of 30':'No calendar yet'}</td><td>${w?`<span class="t w">${w}</span>`:'0'}</td></tr>`}).join('')}</table></div>`},
+calendar(){const p=store.posts[cur];return`<div class="top"><div><h2>30-day calendar</h2><p>${p?`${p.list.length} drafts. ${p.dup} near-duplicates removed. ${p.list.filter(x=>x.ok).length} approved.`:'No drafts yet.'}</p></div><div><select aria-label="Client" onchange="cur=+this.value;go()">${store.clients.map(c=>`<option value="${c.id}" ${c.id===cur?'selected':''}>${esc(c.name)}</option>`).join('')}</select> <button class="b" onclick="draft(cur);go()">Draft 30 days</button> <button class="b p" onclick="(store.posts[cur]?.list||[]).slice(0,12).forEach(x=>x.ok=true);go()">Approve first 12</button></div></div><div class="cal">${(p?.list||[]).map((x,i)=>`<button class="d ${x.ok?'ok':''}" onclick="store.posts[cur].list[${i}].ok=!store.posts[cur].list[${i}].ok;go()"><b><span>Day ${i+1} · ${x.t}</span></b>${esc(x.x)}<br><span class="t ${x.ok?'':'g'}" style="margin-top:5px">${x.ok?'Approved':'Draft'}</span></button>`).join('')}</div>`},
+reviews(){return`<div class="top"><div><h2>Reviews</h2><p>Positive reviews get a reply. Anything about injury, legal action or safety stops here.</p></div></div>${store.reviews.map(r=>{const a=triage(r);return`<div class="rv ${a.q}"><header><b>${esc(r.by)}</b><span class="st">${'★'.repeat(r.s)}${'☆'.repeat(5-r.s)}</span><span style="color:var(--soft)">${esc(C(r.c).name)}</span><span class="t ${a.q==='esc'?'r':a.q==='draft'?'w':''}">${a.tag}</span></header><p>${esc(r.x)}</p><div class="rep">${esc(a.rep)}</div></div>`}).join('')}`},
+citations(){const c=C(1),L=store.cites.map(z=>[z,nap(z)]);return`<div class="top"><div><h2>Citations</h2><p>Correct details: ${c.name}, ${c.addr}, ${c.phone}</p></div><span class="t r">${L.filter(x=>x[1].k==='r').length} to fix</span></div><div class="tbl"><table><tr><th>Directory</th><th>Name</th><th>Address</th><th>Phone</th><th>Status</th></tr>${L.map(([z,r])=>`<tr><td><b>${z.d}</b></td>${['n','a','p'].map(k=>`<td class="${r.bad.includes(k)?'x':''}">${esc(z[k])||'-'}</td>`).join('')}<td><span class="t ${r.k}">${r.s}</span></td></tr>`).join('')}</table></div><p style="color:var(--soft)">"Street" and "St" count as the same address. Submissions are queued for a person, not sent automatically.</p>`}};
+function add(){const n=prompt('Business name');if(!n)return;store.clients.push({id:Date.now(),name:n,city:'Your city',phone:'555-0100',addr:'1 Main St',svc:['Service one','Service two','Service three'],photos:0,desc:false,hours:false,cats:1,link:false});go();}
+function go(v){if(v)view=v;if(!V[view])view='clients';const w=store.reviews.filter(r=>triage(r).q==='esc').length;$('#nav').innerHTML=[['clients','Clients'],['calendar','30-day calendar'],['reviews','Reviews'],['citations','Citations']].map(([k,l])=>`<button class="${k===view?'on':''}" onclick="go('${k}')">${l}${k==='reviews'&&w?`<i>${w}</i>`:''}</button>`).join('');$('#m').innerHTML=V[view]();}
+go();
+</script>
+</body>
+</html>
